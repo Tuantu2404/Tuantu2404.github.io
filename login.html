@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký & Đăng nhập - Kho Hợp Âm</title>
+    <style>
+        .message { margin-top: 10px; font-weight: bold; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+    <h2>Đăng ký Tài khoản Mới</h2>
+    <form id="registerForm">
+        <label for="reg_username">Tên đăng nhập:</label><br>
+        <input type="text" id="reg_username" required><br><br>
+
+        <label for="reg_email">Email:</label><br>
+        <input type="email" id="reg_email" required><br><br>
+
+        <label for="reg_password">Mật khẩu:</label><br>
+        <input type="password" id="reg_password" required><br><br>
+        
+        <button type="submit">Đăng ký</button>
+    </form>
+    <p id="reg_message" class="message"></p>
+
+    <hr>
+
+    <h2>Đăng nhập</h2>
+    <form id="loginForm">
+        <label for="login_email">Email:</label><br>
+        <input type="email" id="login_email" required><br><br>
+        
+        <label for="login_password">Mật khẩu:</label><br>
+        <input type="password" id="login_password" required><br><br>
+        
+        <button type="submit">Đăng nhập</button>
+    </form>
+    <p id="login_message" class="message"></p>
+
+    <p><a href="songlist.html">Xem danh sách bài hát công khai</a></p>
+
+    <script>
+        // --- Logic Đăng ký (Register) ---
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('reg_username').value;
+            const email = document.getElementById('reg_email').value;
+            const password = document.getElementById('reg_password').value;
+            const messageElement = document.getElementById('reg_message');
+            messageElement.textContent = 'Đang xử lý...';
+            messageElement.className = 'message';
+
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password }),
+                });
+
+                const data = await response.json();
+
+                if (response.status === 201) {
+                    messageElement.textContent = 'Đăng ký thành công! Vui lòng đăng nhập.';
+                    messageElement.classList.add('success');
+                    document.getElementById('registerForm').reset();
+                } else {
+                    messageElement.textContent = `Lỗi đăng ký: ${data.message || 'Lỗi không xác định'}`;
+                    messageElement.classList.add('error');
+                }
+            } catch (error) {
+                messageElement.textContent = 'Lỗi kết nối Server.';
+                messageElement.classList.add('error');
+                console.error('Lỗi:', error);
+            }
+        });
+
+
+        // --- Logic Đăng nhập (Login) ---
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // LƯU Ý: Đổi ID input thành 'login_email' và 'login_password' để khớp với logic mới.
+            const email = document.getElementById('login_email').value;
+            const password = document.getElementById('login_password').value; 
+            const messageElement = document.getElementById('login_message');
+            messageElement.textContent = 'Đang đăng nhập...';
+            messageElement.className = 'message';
+
+
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) { // response.ok tương đương với status 200
+                    // LƯU TOKEN VÀO LOCAL STORAGE (Đã đổi tên key thành 'jwtToken')
+                    localStorage.setItem('jwtToken', data.token);
+                    messageElement.textContent = 'Đăng nhập thành công! Chuyển hướng...';
+                    messageElement.classList.add('success');
+                    
+                    // Chuyển hướng sang trang đăng bài sau 1 giây
+                    setTimeout(() => {
+                        window.location.href = 'upload.html'; 
+                    }, 1000);
+
+                } else {
+                    messageElement.textContent = `Đăng nhập thất bại: ${data.message || 'Sai email hoặc mật khẩu'}`;
+                    messageElement.classList.add('error');
+                }
+            } catch (error) {
+                messageElement.textContent = 'Lỗi kết nối Server. Vui lòng kiểm tra Node.js server.';
+                messageElement.classList.add('error');
+                console.error('Lỗi:', error);
+            }
+        });
+    </script>
+</body>
+</html>

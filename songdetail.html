@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title id="pageTitle">Chi tiết Bài hát</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .lyrics-chords {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-top: 20px;
+            background-color: #f5f5f5;
+        }
+        /* Đảm bảo giữ nguyên định dạng lời bài hát */
+        #songContent { white-space: pre-wrap; margin: 0; padding: 0; } 
+    </style>
+</head>
+<body>
+    <h2 id="songTitle"></h2>
+    <p><strong>Nghệ sĩ:</strong> <span id="songArtist"></span></p>
+    <p><strong>Đăng bởi:</strong> <span id="songUser"></span></p>
+    
+    <div class="lyrics-chords">
+        <pre id="songContent">Đang tải chi tiết bài hát...</pre>
+    </div>
+
+    <p><a href="songlist.html">Quay lại danh sách bài hát</a></p>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api';
+
+        async function fetchSongDetails() {
+            
+            let songId = null;
+
+            // 1. PHƯƠNG PHÁP CHUẨN (URLSearchParams)
+            const params = new URLSearchParams(window.location.search);
+            songId = params.get('id'); 
+            
+            // Log giá trị để kiểm tra
+            console.log("URL hiện tại:", window.location.href);
+            console.log("ID Bài hát đã tìm thấy:", songId);
+
+            // Kiểm tra ID lần cuối (Đây là lỗi mà bạn thường thấy)
+            if (!songId) {
+                document.getElementById('songContent').textContent = 'Lỗi: Không tìm thấy ID bài hát trong URL.';
+                document.getElementById('pageTitle').textContent = 'Lỗi';
+                return;
+            }
+
+            try {
+                // Gọi API Backend
+                const response = await fetch(`${API_BASE_URL}/songs/${songId}`);
+                
+                // 🛑 LỖI 404/400 TỪ BACKEND
+                if (!response.ok) { 
+                    const errorData = await response.json().catch(() => ({ message: 'Lỗi không xác định từ Server.' }));
+                    
+                    if (response.status === 404) {
+                        document.getElementById('songContent').textContent = `Lỗi 404: ${errorData.message || 'Không tìm thấy bài hát này.'}`;
+                    } else {
+                        document.getElementById('songContent').textContent = `Lỗi Server (${response.status}): ${errorData.message || 'Không thể tải dữ liệu.'}`;
+                    }
+                    return;
+                }
+
+                // 🛑 XỬ LÝ DỮ LIỆU THÀNH CÔNG (CHẮC CHẮN DÙNG response.json())
+                const song = await response.json();
+                
+                // Hiển thị dữ liệu
+                const username = song.user_id && song.user_id.username ? song.user_id.username : 'Người dùng ẩn danh';
+
+                document.getElementById('pageTitle').textContent = song.title || 'Chi tiết Bài hát';
+                document.getElementById('songTitle').textContent = song.title || 'Không tiêu đề';
+                document.getElementById('songArtist').textContent = song.artist || 'Không rõ';
+                document.getElementById('songUser').textContent = username;
+                document.getElementById('songContent').textContent = song.lyrics_chords || 'Nội dung trống.';
+
+            } catch (error) {
+                // Lỗi kết nối mạng (Network error)
+                document.getElementById('songContent').textContent = `Lỗi kết nối mạng/Server: ${error.message}. Vui lòng kiểm tra cổng 3000.`;
+                console.error('Lỗi khi tải chi tiết bài hát:', error);
+            }
+        }
+
+        window.onload = fetchSongDetails;
+    </script>
+</body>
+</html>

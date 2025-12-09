@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách Bài hát</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .song-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .song-item:hover {
+            background-color: #e6e6e6;
+        }
+        .song-item h3 { margin-top: 0; color: #333; }
+        .song-item p { margin: 5px 0; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <h2>Danh sách Hợp âm Công khai</h2>
+    
+    <div id="songs-list">
+        <p>Đang tải bài hát...</p>
+        <button onclick="window.location.reload();">Xóa</button>
+    </div>
+
+    <p>
+        <a href="login.html">Đăng nhập / Đăng ký</a> | 
+        <a href="upload.html">Đăng tải bài hát</a>
+    </p>
+    
+    <script>
+        // Sử dụng cổng API Backend (3000)
+        const API_BASE_URL = 'http://localhost:3000/api';
+
+        async function fetchSongs() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/songs`);
+                if (response.status !== 200) {
+                    document.getElementById('songs-list').innerHTML = '<p style="color:red;">Lỗi khi tải dữ liệu từ Server.</p>';
+                    return [];
+                }
+                const songs = await response.json();
+                return songs;
+            } catch (error) {
+                document.getElementById('songs-list').innerHTML = '<p style="color:red;">Lỗi kết nối Server. Vui lòng kiểm tra Node.js.</p>';
+                return [];
+            }
+        }
+
+        async function displaySongs() {
+            const songs = await fetchSongs();
+            const songsContainer = document.getElementById('songs-list');
+            
+            if (songsContainer.innerHTML.includes('Lỗi')) return;
+
+            songsContainer.innerHTML = '';
+            if (songs.length === 0) {
+                songsContainer.innerHTML = '<p>Chưa có bài hát nào được đăng tải.</p>';
+                return;
+            }
+
+            songs.forEach(song => {
+                
+                // Khắc phục Lỗi TypeError: Kiểm tra an toàn cho lyrics_chords
+                const lyricsPreview = song.lyrics_chords 
+                    ? (song.lyrics_chords.length > 80 
+                        ? song.lyrics_chords.substring(0, 80) + '...' 
+                        : song.lyrics_chords)                         
+                    : 'Không có nội dung lời bài hát.';               
+
+                const username = song.user_id && song.user_id.username ? song.user_id.username : 'Người dùng ẩn danh'; 
+                
+                const songElement = document.createElement('div');
+                songElement.className = 'song-item';
+                
+                // 🛑 ĐÃ SỬA: SỬ DỤNG song.id ĐỂ KHỚP VỚI API RESPONSE
+                const currentSongId = song.id || song._id;
+                if (!currentSongId) {
+        console.error("Lỗi: Bài hát không có ID.");
+        return; // Bỏ qua bài hát bị lỗi này
+    }
+                
+                songElement.innerHTML = `
+                    <h3>${song.title || 'Không tiêu đề'}</h3>
+                    <p><strong>Nghệ sĩ:</strong> ${song.artist || 'Không rõ'}</p>
+                    <p><strong>Đăng bởi:</strong> ${username}</p>
+                    <p><strong>Xem trước:</strong> ${lyricsPreview}</p>
+                `;
+                songsContainer.appendChild(songElement);
+                
+                songElement.addEventListener('click', () => {
+                    // 🛑 ĐÃ SỬA: DÙNG ĐƯỜNG DẪN TƯƠNG ĐỐI (./) VÀ CÚ PHÁP TEMPLATE CHUẨN
+                    const fullUrl = `${window.location.origin}/songdetail.html?id=${currentSongId}`;
+    window.location.href = fullUrl;
+});
+            });
+        }
+
+        window.onload = displaySongs; 
+    </script>
+</body>
+</html>
