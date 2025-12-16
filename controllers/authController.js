@@ -48,16 +48,19 @@ async function login(req, res) {
             return res.status(401).json({ message: 'Email hoặc mật khẩu không đúng.' });
         }
 
-        // Mongoose sử dụng _id (chứ không phải id)
+        // Mongoose sử dụng _id 
         const token = jwt.sign(
-            { id: user._id, email: user.email }, 
+            { id: user._id, 
+              email: user.email,
+              role: user.role}, 
             JWT_SECRET, 
             { expiresIn: '1h' } 
         );
 
         res.status(200).json({ 
             message: 'Đăng nhập thành công.', 
-            token: token 
+            token: token,
+            userRole: user.role
         });
 
     } catch (error) {

@@ -2,47 +2,59 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng ký & Đăng nhập - Kho Hợp Âm</title>
-    <style>
-        .message { margin-top: 10px; font-weight: bold; }
-        .success { color: green; }
-        .error { color: red; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="custom_style.css">
 </head>
-<body>
+<body class="container mt-5">
 
-    <h2>Đăng ký Tài khoản Mới</h2>
-    <form id="registerForm">
-        <label for="reg_username">Tên đăng nhập:</label><br>
-        <input type="text" id="reg_username" required><br><br>
+    <div class="row">
+        <div class="col-md-6">
+            <h2>Đăng ký Tài khoản Mới</h2>
+            <form id="registerForm" class="p-3 border rounded shadow-sm mb-4">
+                <div class="mb-3">
+                    <label for="reg_username" class="form-label">Tên đăng nhập:</label>
+                    <input type="text" id="reg_username" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="reg_email" class="form-label">Email:</label>
+                    <input type="email" id="reg_email" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="reg_password" class="form-label">Mật khẩu:</label>
+                    <input type="password" id="reg_password" class="form-control" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Đăng ký</button>
+            </form>
+            <p id="reg_message" class="message"></p>
+        </div>
 
-        <label for="reg_email">Email:</label><br>
-        <input type="email" id="reg_email" required><br><br>
-
-        <label for="reg_password">Mật khẩu:</label><br>
-        <input type="password" id="reg_password" required><br><br>
-        
-        <button type="submit">Đăng ký</button>
-    </form>
-    <p id="reg_message" class="message"></p>
-
-    <hr>
-
-    <h2>Đăng nhập</h2>
-    <form id="loginForm">
-        <label for="login_email">Email:</label><br>
-        <input type="email" id="login_email" required><br><br>
-        
-        <label for="login_password">Mật khẩu:</label><br>
-        <input type="password" id="login_password" required><br><br>
-        
-        <button type="submit">Đăng nhập</button>
-    </form>
-    <p id="login_message" class="message"></p>
-
-    <p><a href="songlist.html">Xem danh sách bài hát công khai</a></p>
+        <div class="col-md-6">
+            <h2>Đăng nhập</h2>
+            <form id="loginForm" class="p-3 border rounded shadow-sm mb-4">
+                <div class="mb-3">
+                    <label for="login_email" class="form-label">Email:</label>
+                    <input type="email" id="login_email" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="login_password" class="form-label">Mật khẩu:</label>
+                    <input type="password" id="login_password" class="form-control" required>
+                </div>
+                
+                <button type="submit" class="btn btn-success">Đăng nhập</button>
+            </form>
+            <p id="login_message" class="message"></p>
+        </div>
+    </div>
+    
+    <p class="mt-4"><a href="songlist.html">Xem danh sách bài hát công khai</a></p>
 
     <script>
+        // Thiết lập URL cơ sở cho API
+        const API_BASE_URL = 'http://localhost:3000/api/auth';
+
         // --- Logic Đăng ký (Register) ---
         document.getElementById('registerForm').addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -52,10 +64,10 @@
             const password = document.getElementById('reg_password').value;
             const messageElement = document.getElementById('reg_message');
             messageElement.textContent = 'Đang xử lý...';
-            messageElement.className = 'message';
+            messageElement.className = 'message text-warning';
 
             try {
-                const response = await fetch('http://localhost:3000/api/auth/register', {
+                const response = await fetch(`${API_BASE_URL}/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, email, password }),
@@ -65,15 +77,15 @@
 
                 if (response.status === 201) {
                     messageElement.textContent = 'Đăng ký thành công! Vui lòng đăng nhập.';
-                    messageElement.classList.add('success');
+                    messageElement.className = 'message text-success';
                     document.getElementById('registerForm').reset();
                 } else {
                     messageElement.textContent = `Lỗi đăng ký: ${data.message || 'Lỗi không xác định'}`;
-                    messageElement.classList.add('error');
+                    messageElement.className = 'message text-danger';
                 }
             } catch (error) {
                 messageElement.textContent = 'Lỗi kết nối Server.';
-                messageElement.classList.add('error');
+                messageElement.className = 'message text-danger';
                 console.error('Lỗi:', error);
             }
         });
@@ -83,16 +95,15 @@
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
-            // LƯU Ý: Đổi ID input thành 'login_email' và 'login_password' để khớp với logic mới.
             const email = document.getElementById('login_email').value;
             const password = document.getElementById('login_password').value; 
             const messageElement = document.getElementById('login_message');
             messageElement.textContent = 'Đang đăng nhập...';
-            messageElement.className = 'message';
+            messageElement.className = 'message text-warning';
 
 
             try {
-                const response = await fetch('http://localhost:3000/api/auth/login', {
+                const response = await fetch(`${API_BASE_URL}/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email, password })
@@ -101,23 +112,31 @@
                 const data = await response.json();
 
                 if (response.ok) { // response.ok tương đương với status 200
-                    // LƯU TOKEN VÀO LOCAL STORAGE (Đã đổi tên key thành 'jwtToken')
-                    localStorage.setItem('jwtToken', data.token);
-                    messageElement.textContent = 'Đăng nhập thành công! Chuyển hướng...';
-                    messageElement.classList.add('success');
                     
-                    // Chuyển hướng sang trang đăng bài sau 1 giây
+                    localStorage.setItem('jwtToken', data.token);   
+                    
+                    // Lấy vai trò (role) từ phản hồi của Server (CẦN BACKEND TRẢ VỀ userRole)
+                    const userRole = data.userRole; 
+                    
+                    messageElement.textContent = 'Đăng nhập thành công! Chuyển hướng...';
+                    messageElement.className = 'message text-success';
+                    
+                    // CHUYỂN HƯỚNG DỰA TRÊN VAI TRÒ
                     setTimeout(() => {
-                        window.location.href = 'upload.html'; 
+                        if (userRole === 'admin') {
+                            window.location.href = 'admin.html'; // Chuyển đến trang Admin
+                        } else {
+                            window.location.href = 'upload.html'; // Chuyển người dùng thường
+                        }
                     }, 1000);
 
                 } else {
                     messageElement.textContent = `Đăng nhập thất bại: ${data.message || 'Sai email hoặc mật khẩu'}`;
-                    messageElement.classList.add('error');
+                    messageElement.className = 'message text-danger';
                 }
             } catch (error) {
                 messageElement.textContent = 'Lỗi kết nối Server. Vui lòng kiểm tra Node.js server.';
-                messageElement.classList.add('error');
+                messageElement.className = 'message text-danger';
                 console.error('Lỗi:', error);
             }
         });
